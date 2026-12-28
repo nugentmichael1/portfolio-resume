@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Michael Nugent, production management engineer in Tampa, Florida. Application diagnostics, incident response and software engineering.">
+<link rel="canonical" href="https://nugentmichael.com/">
+<title>Michael Nugent · Production Management Engineer</title>
+<link rel="icon" href="mn.svg">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="index.css">
+<link rel="stylesheet" href="polish.css">
+<a class="skip" href="#main">Skip to main content</a>
+<header id="top">
+<a class="brand" href="#top" aria-label="Michael Nugent home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 42" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M4 35V7l13 16L30 7v28M38 35V7l24 28V17"/><circle cx="62" cy="7" r="3.5" stroke="none" fill="currentColor"/></svg><span>Michael Nugent</span></a>
+<div class="controls">
+<button id="menu" aria-controls="links" aria-expanded="false">Menu <svg viewBox="0 0 20 16"><path d="M1 4h18M1 12h18"/></svg></button>
+<nav aria-label="Main" id="links"><a href="#skills">Skills</a><a href="#approach">Approach</a><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
+<a href="resume.html" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab" title="Opens in a new tab" class="outline">Résumé ↗</a>
+<button id="theme" aria-label="Switch to light mode"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g><path class="moon" d="M21 14A9.4 9.4 0 0 1 10 3a9.4 9.4 0 1 0 11 11Z"/></svg></button>
+</div>
+</header>
+<main id="main" tabindex="-1">
+<section class="hero">
+<div>
+<div class="label">Tampa, Florida</div>
+<h1>Michael Nugent<span>.</span></h1>
+<div class="role">Production Management Engineer</div>
+<p class="intro">I support banking applications at JPMorgan Chase. When something goes wrong, I trace the problem through logs, code, and data to find the cause and propose a fix.</p>
+<div class="actions"><a class="btn" href="#approach">How I investigate ↓</a><a href="resume.html" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab" title="Opens in a new tab">View résumé <span class="jump">↗</span></a></div>
+</div>
+<img src="trace.png" alt="A continuous green signal traced through five layers of glass." width="1254">
+</section>
+<div class="bar" id="skills">
+<h2 class="sr-only">Skills</h2>
+<div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h5l4-9 4 16 3-7h4"/></svg>Observability</h3><ul><li>Dynatrace</li><li>Splunk</li><li>Geneos</li><li>Netcool</li></ul></div>
+<div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg>Diagnostics</h3><ul><li>SQL</li><li>Jira</li><li>Confluence</li></ul></div>
+<div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></svg>Development</h3><ul><li>Java</li><li>Spring Boot</li><li>React</li><li>TypeScript</li></ul></div>
+</div>
+<section id="approach" class="split">
+<div><div class="label">Approach</div><h2>How I trace a defect</h2><p>I start with two questions. What should have happened? What happened instead?</p></div>
+<div>
+<details open><summary><span class="num">01</span>Establish the expected behavior</summary><p>I compare the reported symptoms with requirements in Confluence and earlier issues in Jira. A previous decision can explain why an application behaves in a way that surprises a user.</p></details>
+<details><summary><span class="num">02</span>Trace the execution path</summary><p>I line up monitoring data and log entries with the source code. I follow the request until I can identify the class, method, or individual line that explains the behavior.</p></details>
+<details><summary><span class="num">03</span>Identify the trigger and scope</summary><p>Once I understand which conditions trigger a defect, I write SQL queries to find other records that meet those conditions and assess the impact.</p></details>
+<details><summary><span class="num">04</span>Propose a correction</summary><p>I share the evidence and a proposed code change with the development team. When the team accepts direct submissions, I document the defect in Jira.</p></details>
+<details><summary><span class="num">05</span>Improve detection</summary><p>I look for the earliest signal that could have revealed the problem and recommend changes to monitoring or alerting so the team can catch it sooner.</p></details>
+</div></section>
+<section id="experience" class="split"><div><div class="label">Experience</div><h2>From development to production</h2></div>
+<div class="timeline">
+<article class="current"><div class="now">Current role</div><h3>JPMorgan Chase <time>Apr 2026 – Present</time></h3><div class="title">Production Management Engineer · Full-time</div><p>I investigate performance issues, database behavior, and service integrations across live banking applications. I work with developers and business teams to resolve incidents and improve detection.</p></article>
+<article><h3>Revature <time>Apr 2025 – Apr 2026</time></h3><div class="title">Production Management Engineer · Assigned to JPMorgan Chase</div><p>I supported banking applications in a 24/7 environment and traced undocumented workflows through code and logs, resolving more questions without escalating to development.</p></article>
+<article><h3>Revature <time>Feb 2024 – Mar 2025</time></h3><div class="title">Full-Stack Software Engineer Trainee</div><p>I built applications with Java, Spring Boot, React, TypeScript, and PostgreSQL.</p></article>
+<article><h3>Running Logistics <time>Jul 2024</time></h3><div class="title">Web Development Intern</div><p>I mapped an applicant tracking workflow and built a prototype with React, Node.js, MySQL, and AWS services.</p></article>
+</div></section>
+<section id="projects"><div class="label">Selected projects</div><h2>Software projects</h2>
+<div class="work"><article><button class="preview" aria-label="Enlarge State Space Search screenshot"><img src="search.png" alt="Sliding-tile puzzle in State Space Search" loading="lazy"><span aria-hidden="true">⤢</span></button><h3>State Space Search</h3><p>A sliding-tile puzzle that shows how search algorithms find a path from a shuffled board to a solution.</p><a href="https://github.com/nugentmichael1/StateSpaceSearch" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab" title="Opens in a new tab">Explore source<span class="sr-only"> for State Space Search</span><span aria-hidden="true">&nbsp;↗</span></a></article>
+<article><button class="preview" aria-label="Enlarge Gomoku screenshot"><img src="gomoku.png" alt="Gomoku game board and player controls" loading="lazy"><span aria-hidden="true">⤢</span></button><h3>Gomoku</h3><p>A browser-based five-in-a-row game. The source includes the game logic, player profiles, and scoring system.</p><a href="https://github.com/nugentmichael1/gomoku" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab" title="Opens in a new tab">Explore source<span class="sr-only"> for Gomoku</span><span aria-hidden="true">&nbsp;↗</span></a></article></div></section>
+<section class="split"><h2 class="label">Education</h2><div><h3>California State University, Fresno</h3><p class="title">B.S. in Computer Science · 2022 · Magna&nbsp;cum&nbsp;laude</p></div></section>
+<span hidden id="new-tab">Opens in a new tab</span>
+</main>
+<footer id="contact"><div><div class="label">Contact</div><h2>Get in touch</h2><a class="mail" href="mailto:NugentMichael@live.com">NugentMichael@live.com ↗</a></div>
+<div class="actions"><a href="https://www.linkedin.com/in/nugentmichael1/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab" title="Opens in a new tab">LinkedIn ↗</a><a href="https://github.com/nugentmichael1" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab" title="Opens in a new tab">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
+<dialog aria-label="Project screenshot"><form method="dialog"><button aria-label="Close screenshot" autofocus>Close ×</button></form><img alt=""></dialog>
+<script src="index.js"></script>
+</html>

@@ -1,0 +1,162 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Static portfolio for nugentmichael.com. No DNS records or certificate requests.
+Parameters:
+  AllowIndexing:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['false', 'true']
+    Description: Set true only after public launch and successful DNS verification.
+  CertificateArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:aws:acm:us-east-1:[0-9]{12}:certificate/[0-9a-f-]{36}$'
+    Description: Optional issued us-east-1 ACM certificate covering nugentmichael.com and www.nugentmichael.com.
+Conditions:
+  CustomDomain: !Not [!Equals [!Ref CertificateArn, '']]
+  PublicLaunch: !And [!Condition CustomDomain, !Equals [!Ref AllowIndexing, 'true']]
+Resources:
+  Content:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      VersioningConfiguration:
+        Status: Enabled
+  OriginAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-origin'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+  ReadPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Content
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DistributionReadOnly
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub '${Content.Arn}/site/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${CDN}'
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource:
+              - !GetAtt Content.Arn
+              - !Sub '${Content.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+  Headers:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub '${AWS::StackName}-headers'
+        SecurityHeadersConfig:
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"
+            Override: true
+          ContentTypeOptions: {Override: true}
+          FrameOptions: {FrameOption: DENY, Override: true}
+          ReferrerPolicy: {ReferrerPolicy: strict-origin-when-cross-origin, Override: true}
+          StrictTransportSecurity: {AccessControlMaxAgeSec: 31536000, Override: true}
+        CustomHeadersConfig:
+          Items:
+            - Header: Permissions-Policy
+              Value: 'camera=(), microphone=(), geolocation=()'
+              Override: true
+            - !If
+              - PublicLaunch
+              - !Ref AWS::NoValue
+              - {Header: X-Robots-Tag, Value: 'noindex, nofollow', Override: true}
+  CanonicalHost:
+    Condition: CustomDomain
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub '${AWS::StackName}-canonical'
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Preserve the existing www redirect, including paths and repeated query values.
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var req = event.request;
+          if (req.headers.host.value.toLowerCase() !== 'www.nugentmichael.com') return req;
+          var pairs = [];
+          Object.keys(req.querystring).forEach(function (key) {
+            var entry = req.querystring[key];
+            (entry.multiValue || [entry]).forEach(function (part) {
+              pairs.push(key + '=' + part.value);
+            });
+          });
+          var url = 'https://nugentmichael.com' + req.uri + (pairs.length ? '?' + pairs.join('&') : '');
+          return {statusCode: 301, headers: {location: {value: url}}};
+        }
+  CDN:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Michael Nugent portfolio
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Aliases: !If [CustomDomain, [nugentmichael.com, www.nugentmichael.com], !Ref 'AWS::NoValue']
+        ViewerCertificate: !If
+          - CustomDomain
+          - AcmCertificateArn: !Ref CertificateArn
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          - CloudFrontDefaultCertificate: true
+        Origins:
+          - Id: PrivateContent
+            DomainName: !GetAtt Content.RegionalDomainName
+            OriginPath: /site
+            OriginAccessControlId: !GetAtt OriginAccess.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: PrivateContent
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: !Ref Headers
+          FunctionAssociations: !If
+            - CustomDomain
+            - - EventType: viewer-request
+                FunctionARN: !GetAtt CanonicalHost.FunctionARN
+            - !Ref AWS::NoValue
+        CustomErrorResponses:
+          - {ErrorCode: 403, ResponseCode: 404, ResponsePagePath: /404.html, ErrorCachingMinTTL: 10}
+          - {ErrorCode: 404, ResponseCode: 404, ResponsePagePath: /404.html, ErrorCachingMinTTL: 10}
+Outputs:
+  Bucket:
+    Value: !Ref Content
+  Distribution:
+    Value: !Ref CDN
+  Host:
+    Value: !GetAtt CDN.DomainName
