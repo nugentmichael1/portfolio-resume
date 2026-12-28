@@ -4,7 +4,13 @@
       "node_modules",
       ".git",
       "firebase-debug.log",
-      "firebase-debug.*.log"
+      "firebase-debug.*.log",
+      ".env*",
+      "*.log",
+      "test.cjs",
+      "billingNotifier.js",
+      "getData/**",
+      ".eslintrc.js"
     ],
     "source": "functions"
   },
@@ -47,7 +53,7 @@
     }
   },
   "storage": {
-    "rules": "Emulators/Storage/storage.rules",
+    "rules": "storage.rules",
     "local": {
       "data": "Emulators/Storage/Files/"
     }
